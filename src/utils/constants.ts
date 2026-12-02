@@ -8,3 +8,10 @@ export const COLORS = {
   yellow100: '#fdf6ec',
   mustard500: '#904e12',
 };
+
+export const NAV_LINKS: { to: string; label: string }[] = [
+  { to: '/', label: 'דף הבית' },
+  { to: '/stories', label: 'סיפור הנתונים' },
+  { to: '/explore', label: 'חקירת נתונים' },
+  { to: '/sources', label: 'מקורות ומתודולוגיה' },
+];
