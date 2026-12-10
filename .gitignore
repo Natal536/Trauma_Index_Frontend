@@ -22,4 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.env
+
+# Raw data: each team member adds the files locally (see data_raw/README.md)
+data_raw/*
+!data_raw/README.md
