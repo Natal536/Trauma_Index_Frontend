@@ -2,8 +2,8 @@
 // Road accidents data: types, loading and processing for the
 // "Road accidents" data exploration page.
 // =====================================================================
-import type { ChartPoint, SeriesResult, DistributionResult } from "../../components/explore/types";
-import { MAX_SERIES, MAX_SLICES, OTHERS_KEY } from "../../components/explore/constants";
+import type { ChartPoint, SeriesResult, DistributionResult } from "../../pages/explore/components/types";
+import { MAX_SERIES, MAX_SLICES, OTHERS_KEY } from "../../pages/explore/components/constants";
 // ---------- Types ----------
 
 /** One row of public/data/road_accidents.json (output of scripts/prepare_road_accidents.py). */

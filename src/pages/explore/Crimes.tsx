@@ -1,5 +1,3 @@
-import React from "react";
-
 // crimes componenta
 const Crimes = () => {
   //// code

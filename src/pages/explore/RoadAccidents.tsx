@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import ExploreCard from "../../components/explore/ExploreCard";
-import ExploreLayout from "../../components/explore/ExploreLayout";
-import FilterPanel, { SelectField } from "../../components/explore/FilterPanel";
-import type { BreakdownOption, ExploreView } from "../../components/explore/types";
+import ExploreCard from "./components/ExploreCard";
+import ExploreLayout from "./components/ExploreLayout";
+import FilterPanel, { SelectField } from "./components/FilterPanel";
+import type { BreakdownOption, ExploreView } from "./components/types";
 import {
   loadRoadAccidents,
   getKpis,
@@ -24,7 +24,7 @@ import {
 // Road accidents data exploration page.
 // Only what is specific to road accidents lives here: loading the data,
 // the "show by" options, the road type filter, and the texts.
-// The screen itself is built from the shared components in components/explore.
+// The screen itself is built from the shared components in ./components.
 // =====================================================================
 
 // "Show by" options of the central card. The ids are the road-accident breakdowns.

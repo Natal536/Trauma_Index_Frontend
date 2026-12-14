@@ -8,7 +8,7 @@ Road accidents is the first (reference) domain.
 
 Each screen = shared components (how it looks) + a domain (what the data is).
 
-- **Shared** - `src/components/explore/`: knows nothing about any domain. Displays data it receives.
+- **Shared** - `src/pages/explore/components/`: knows nothing about any domain. Displays data it receives.
 - **Domain** - `src/utils/Data_processing/<domain>.ts` (loading + calculations)
   and `src/pages/explore/<Domain>.tsx` (state, texts, wiring).
 - **The contract** - `types.ts`: a domain returns data in these shapes; shared components only use these.
@@ -30,7 +30,7 @@ Road accidents domain:
 
 ## Rules
 
-- **Shared components stay domain-agnostic.** No domain names, fields or calculations in `components/explore/`.
+- **Shared components stay domain-agnostic.** No domain names, fields or calculations in `pages/explore/components/`.
 - **Don't duplicate a shared component for one domain.** If it doesn't fit, add an optional prop
   (like `localitiesDisabled` / `extraFilters`) that keeps the current behavior by default.
 - **Calculations live in the domain's `Data_processing` file**, as pure functions of (rows, filters).
