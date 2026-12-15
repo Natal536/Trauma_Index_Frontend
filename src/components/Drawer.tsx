@@ -7,7 +7,7 @@ const Drawer = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className='block md:hidden text-white px-4' style={{ backgroundColor: COLORS.blue800 }}>
+    <div className='block md:hidden text-white px-4' style={{ backgroundColor: COLORS.forest }}>
       <div className='flex justify-between items-center'>
         <button onClick={() => setOpen(true)}>
           <GiHamburgerMenu size={30} />
@@ -15,7 +15,7 @@ const Drawer = () => {
 
         <div className='flex flex-col'>
           <span className='text-xl font-medium'>מחוון הטראומה - ישראל</span>
-          <span className='text-sm' style={{ color: COLORS.grey400 }}>
+          <span className='text-sm' style={{ color: COLORS.mint }}>
             מדדי השפעת טראומה על החברה הישראלית
           </span>
         </div>
@@ -35,7 +35,7 @@ const Drawer = () => {
         className={`fixed inset-y-0 inset-s-0 z-50 w-64 text-white transition-transform duration-300 ease-in-out ${
           open ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
         }`}
-        style={{ backgroundColor: COLORS.blue800 }}
+        style={{ backgroundColor: COLORS.forest }}
       >
         <div className='p-4'>
           <button onClick={() => setOpen(false)} aria-label='Close menu'>
@@ -53,8 +53,8 @@ const Drawer = () => {
                   `block w-full px-4 py-3 ${isActive ? 'font-bold' : 'hover:bg-white/10'}`
                 }
                 style={({ isActive }: { isActive: boolean }) => ({
-                  backgroundColor: isActive ? COLORS.blue500 : undefined,
-                  color: isActive ? 'white' : COLORS.grey400,
+                  backgroundColor: isActive ? COLORS.sun : undefined,
+                  color: isActive ? COLORS.forest : COLORS.mint,
                 })}
               >
                 {link.label}

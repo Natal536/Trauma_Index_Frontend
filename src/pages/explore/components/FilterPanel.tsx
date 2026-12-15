@@ -8,9 +8,9 @@ import type { BaseFilters } from "./types";
 // (e.g. road accidents add "road type").
 // =====================================================================
 
-const fieldLabelClass = "flex flex-col gap-1.5 text-[13px] text-[#4A5872]";
+const fieldLabelClass = "flex flex-col gap-1.5 text-[13px] text-forest/85";
 const selectClass =
-  "min-h-11 rounded-lg border border-[#D9E0EA] bg-white px-2.5 text-sm text-[#14233F] disabled:bg-[#F4F6FA] disabled:text-[#9AA6B8]";
+  "min-h-11 rounded-lg border border-sun bg-white px-2.5 text-sm text-forest disabled:bg-mint disabled:text-forest/50";
 
 // ---------------------------------------------------------------------
 // Single choice: a labelled <select>. Exported for domains' extra filters.
@@ -84,25 +84,25 @@ function MultiSelect({ label, allLabel, countNoun, options, selected, onChange, 
         disabled={disabled}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 cursor-pointer items-center justify-between rounded-lg border border-[#D9E0EA] bg-white px-2.5 text-sm text-[#14233F] disabled:cursor-default disabled:bg-[#F4F6FA] disabled:text-[#9AA6B8]"
+        className="flex min-h-11 cursor-pointer items-center justify-between rounded-lg border border-sun bg-white px-2.5 text-sm text-forest disabled:cursor-default disabled:bg-mint disabled:text-forest/50"
       >
         <span className="truncate">{summary}</span>
         <span aria-hidden="true">▾</span>
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 left-0 z-20 mt-1 flex flex-col gap-1.5 rounded-lg border border-[#D9E0EA] bg-white p-2 shadow-[0_8px_24px_rgba(19,40,74,0.14)]">
+        <div className="absolute top-full right-0 left-0 z-20 mt-1 flex flex-col gap-1.5 rounded-lg border border-sun bg-white p-2 shadow-[0_8px_24px_rgba(65,100,90,0.18)]">
           {searchable && (
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="חיפוש"
-              className="min-h-9 rounded-md border border-[#D9E0EA] px-2 text-sm text-[#14233F]"
+              className="min-h-9 rounded-md border border-sun px-2 text-sm text-forest"
             />
           )}
           {selected.length > 0 && (
-            <button type="button" onClick={() => onChange([])} className="cursor-pointer self-start text-xs text-[#2563A6] hover:underline">
+            <button type="button" onClick={() => onChange([])} className="cursor-pointer self-start text-xs text-forest hover:underline">
               נקה בחירה ({allLabel})
             </button>
           )}
@@ -110,13 +110,13 @@ function MultiSelect({ label, allLabel, countNoun, options, selected, onChange, 
             {visible.map((option) => (
               <label
                 key={option}
-                className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm text-[#14233F] hover:bg-[#F4F6FA]"
+                className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm text-forest hover:bg-mint"
               >
                 <input
                   type="checkbox"
                   checked={selected.includes(option)}
                   onChange={() => toggle(option)}
-                  className="h-4 w-4 accent-[#1F4E8C]"
+                  className="h-4 w-4 accent-forest"
                 />
                 {option}
               </label>
@@ -163,7 +163,7 @@ export default function FilterPanel({
   return (
     <aside
       aria-label="סינון נתונים"
-      className="flex flex-[1_1_210px] flex-col gap-3.5 self-start rounded-[14px] border border-[#E1E6EE] bg-white p-[18px] md:max-w-[240px]"
+      className="flex flex-[1_1_210px] flex-col gap-3.5 self-start rounded-[14px] border border-sun bg-mint p-[18px] md:max-w-[240px]"
     >
       <h2 className="text-base font-bold">סינון נתונים</h2>
 
@@ -226,15 +226,15 @@ export default function FilterPanel({
         disabled={localitiesDisabled}
       />
 
-      <button type="button" onClick={onApply} className="min-h-11 cursor-pointer rounded-lg bg-[#13284A] text-sm font-semibold text-white">
+      <button type="button" onClick={onApply} className="min-h-11 cursor-pointer rounded-lg bg-forest text-sm font-semibold text-white">
         עדכון תצוגה
       </button>
-      <button type="button" onClick={onReset} className="cursor-pointer text-sm text-[#2563A6] hover:underline">
+      <button type="button" onClick={onReset} className="cursor-pointer text-sm text-forest hover:underline">
         איפוס סינונים
       </button>
       <button
         type="button"
-        className="min-h-11 cursor-pointer rounded-lg border border-[#D9E0EA] bg-white text-sm font-semibold text-[#13284A]"
+        className="min-h-11 cursor-pointer rounded-lg border border-sun bg-white text-sm font-semibold text-forest"
       >
         ייצוא נתונים (CSV)
       </button>

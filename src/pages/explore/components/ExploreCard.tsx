@@ -32,11 +32,11 @@ function ChartTooltip({
   return (
     <div
       dir="rtl"
-      className="w-[236px] overflow-hidden rounded-[10px] border border-[#D9E0EA] bg-white shadow-[0_8px_24px_rgba(19,40,74,0.14)]"
+      className="w-[236px] overflow-hidden rounded-[10px] border border-sun bg-white shadow-[0_8px_24px_rgba(65,100,90,0.18)]"
     >
-      <div className="border-b border-[#E6EAF0] px-4 pt-3 pb-2.5">
-        <div className="text-[17px] font-extrabold text-[#13284A]">{formatMonth(month)}</div>
-        <div className="text-xs text-[#5A6780]">{subtitle}</div>
+      <div className="border-b border-sun/50 px-4 pt-3 pb-2.5">
+        <div className="text-[17px] font-extrabold text-forest">{formatMonth(month)}</div>
+        <div className="text-xs text-forest/85">{subtitle}</div>
       </div>
       <div className="flex flex-col gap-1.5 px-4 pt-2 pb-3">
         {sorted.map((item) => (
@@ -49,7 +49,7 @@ function ChartTooltip({
           </div>
         ))}
       </div>
-      {month >= EVENT_MONTH && <div className="bg-[#FBE6E6] px-4 py-2 text-xs text-[#8E1C1C]">תקופה שאחרי 7 באוקטובר</div>}
+      {month >= EVENT_MONTH && <div className="bg-rose px-4 py-2 text-xs text-alert-dark">תקופה שאחרי 7 באוקטובר</div>}
     </div>
   );
 }
@@ -84,22 +84,22 @@ function TrendChart({ series, relative, unit, baseYear }: TrendChartProps) {
     <div dir="ltr" className="h-[340px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 28, right: 120, bottom: 0, left: 0 }}>
-          <CartesianGrid stroke="#E6EAF0" vertical={false} />
+          <CartesianGrid stroke="#FFFFFF" vertical={false} />
 
           {/* "After" period, from the event to the end of the range */}
-          {eventInRange && <ReferenceArea x1={EVENT_MONTH} x2={lastMonth} fill="#FBE6E6" fillOpacity={0.6} />}
+          {eventInRange && <ReferenceArea x1={EVENT_MONTH} x2={lastMonth} fill="#F6E4DC" fillOpacity={0.8} />}
 
           <XAxis
             dataKey="month"
             ticks={yearTicks}
             tickFormatter={(month: string) => month.slice(0, 4)}
-            tick={{ fontSize: 13, fill: "#4A5872" }}
+            tick={{ fontSize: 13, fill: "#41645A" }}
             tickLine={false}
           />
-          <YAxis tickFormatter={formatValue} tick={{ fontSize: 12, fill: "#4A5872" }} tickLine={false} axisLine={false} width={56} />
+          <YAxis tickFormatter={formatValue} tick={{ fontSize: 12, fill: "#41645A" }} tickLine={false} axisLine={false} width={56} />
 
           {/* In relative mode, 0 = same as the base year */}
-          {relative && <ReferenceLine y={0} stroke="#9AA6B8" />}
+          {relative && <ReferenceLine y={0} stroke="#7EAA85" />}
 
           {eventInRange && (
             <ReferenceLine
@@ -192,12 +192,12 @@ function formatAverage(value: number | null): string {
 }
 
 function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: string }) {
-  const headClass = "px-4 py-3 text-[13px] font-semibold text-[#4A5872]";
+  const headClass = "px-4 py-3 text-[13px] font-semibold text-forest/85";
   return (
-    <div className="overflow-x-auto rounded-[10px] border border-[#E1E6EE]">
+    <div className="overflow-x-auto rounded-[10px] border border-sun">
       <table className="w-full min-w-[520px] border-collapse text-[15px]">
         <thead>
-          <tr className="bg-[#F4F6FA]">
+          <tr className="bg-white/60">
             <th scope="col" className={`${headClass} text-right`}>
               {header}
             </th>
@@ -218,7 +218,7 @@ function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: st
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.key} className="border-t border-[#EEF1F5]">
+            <tr key={row.key} className="border-t border-sun/50">
               <th scope="row" className="px-4 py-3 text-right font-bold">
                 <span className="inline-flex items-center gap-2">
                   {/* Same color as the line in the chart */}
@@ -232,7 +232,7 @@ function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: st
                 {row.changePct === null ? (
                   "—"
                 ) : (
-                  <span dir="ltr" className="inline-block rounded-md bg-[#F6EAEA] px-2.5 py-0.5 font-bold text-[#8B2E2E]">
+                  <span dir="ltr" className="inline-block rounded-md bg-rose px-2.5 py-0.5 font-bold text-alert-dark">
                     {row.changePct > 0 ? "+" : ""}
                     {row.changePct.toFixed(1)}%
                   </span>
@@ -258,8 +258,8 @@ interface ExploreCardProps {
 }
 
 const chipBase = "min-h-10 cursor-pointer rounded-full border px-4 text-sm";
-const chipOn = `${chipBase} border-[#1F4E8C] bg-[#1F4E8C] font-semibold text-white`;
-const chipOff = `${chipBase} border-[#D9E0EA] bg-white text-[#14233F]`;
+const chipOn = `${chipBase} border-forest bg-forest font-semibold text-white`;
+const chipOff = `${chipBase} border-sun bg-white text-forest`;
 
 export default function ExploreCard({ unit, baseYear, breakdowns, getView }: ExploreCardProps) {
   // Card-only choices: they change the chart and table, not the rest of the page
@@ -275,9 +275,9 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
   const tableRows = getBeforeAfter(counts);
 
   return (
-    <section className="overflow-hidden rounded-[14px] border border-[#E1E6EE] bg-white">
+    <section className="overflow-hidden rounded-[14px] border border-sun bg-mint">
       {/* "Show by" + relative toggle: shared by the chart and the table */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6EAF0] bg-[#F7F9FC] px-6 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sun/50 bg-white/50 px-6 py-3">
         <div role="radiogroup" aria-label="פילוח הגרף והטבלה" className="flex flex-wrap items-center gap-2">
           <span className="ml-1 text-sm font-semibold">הצגה לפי:</span>
           {breakdowns.map((option) => (
@@ -294,8 +294,8 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
           ))}
         </div>
 
-        <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#D9E0EA] bg-white px-3 text-sm">
-          <input type="checkbox" checked={relative} onChange={() => setRelative(!relative)} className="h-4 w-4 accent-[#1F4E8C]" />
+        <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-sun bg-white px-3 text-sm">
+          <input type="checkbox" checked={relative} onChange={() => setRelative(!relative)} className="h-4 w-4 accent-forest" />
           שינוי יחסי (לעומת {baseYear})
         </label>
       </div>
@@ -306,7 +306,7 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
           <h2 className="text-lg font-bold">
             מגמת {unit} לפי {breakdownLabel}
           </h2>
-          <span className="text-[13px] text-[#5A6780]">
+          <span className="text-[13px] text-forest/85">
             {relative ? `שינוי באחוזים לעומת הממוצע החודשי ב־${baseYear}` : `מספר ${unit} בחודש`}
           </span>
         </div>
@@ -314,15 +314,15 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
       </div>
 
       {/* More detail: table / distribution tabs, for the same "show by" choice */}
-      <div className="flex flex-col gap-3.5 border-t border-[#E6EAF0] px-6 pt-[18px] pb-[22px]">
+      <div className="flex flex-col gap-3.5 border-t border-sun/50 px-6 pt-[18px] pb-[22px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
             <h3 className="text-base font-bold">פירוט נוסף – לפי {breakdownLabel}</h3>
-            <span className="text-[13px] text-[#5A6780]">
+            <span className="text-[13px] text-forest/85">
               {tab === "table" ? "ממוצע חודשי לפני ואחרי 7 באוקטובר" : `חלקו של כל אחד מסך ה${unit} בתצוגה`}
             </span>
           </div>
-          <div role="tablist" aria-label="תצוגת פירוט" className="flex gap-1 rounded-full bg-[#EEF2F7] p-1">
+          <div role="tablist" aria-label="תצוגת פירוט" className="flex gap-1 rounded-full bg-white p-1">
             {(
               [
                 ["table", "טבלה"],
@@ -337,8 +337,8 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
                 onClick={() => setTab(id)}
                 className={
                   tab === id
-                    ? "min-h-9 cursor-pointer rounded-full bg-[#13284A] px-4 text-sm font-semibold text-white"
-                    : "min-h-9 cursor-pointer rounded-full px-4 text-sm text-[#4A5872]"
+                    ? "min-h-9 cursor-pointer rounded-full bg-forest px-4 text-sm font-semibold text-white"
+                    : "min-h-9 cursor-pointer rounded-full px-4 text-sm text-forest/85"
                 }
               >
                 {label}
@@ -351,7 +351,7 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
           <BeforeAfterTable rows={tableRows} header={breakdownLabel} />
         ) : (
           // TEMPORARY: the pie and bars come in stage 5
-          <div className="flex min-h-[200px] items-center justify-center text-[#5A6780]">
+          <div className="flex min-h-[200px] items-center justify-center text-forest/85">
             כאן תיכנס ההתפלגות (שלב 5) · סה״כ {view.distribution.total.toLocaleString("en-US")} {unit}
           </div>
         )}

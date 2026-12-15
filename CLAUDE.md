@@ -55,8 +55,11 @@ Road accidents domain:
 
 - React 19 + TypeScript + Tailwind v4 + Vite; charts with `recharts`.
 - **Code comments in English**; UI text in Hebrew; the page is RTL.
-- Colors and sizes follow the Version 3 mockup, as Tailwind arbitrary values (`bg-[#F1F2F4]`).
-  Colors that come from variables (line colors) go in `style`.
+- Colors come from the Natal palette, defined once in `src/App.css` (`@theme`) as Tailwind tokens:
+  `forest` #41645a (dark: navbar, buttons, text), `mint` #e1ebe2 (light: cards, panels), `sun` #f8e087 (borders),
+  `sage`, `rose`, `sky`, plus semantic `alert` / `alert-dark`. Use `bg-forest`, `bg-mint`, `border-sun`, `text-forest/85` -
+  no new hex values in components. Page background is white; cards are mint. Sizes still follow the Version 3 mockup
+  (Tailwind arbitrary values). Colors that come from variables (line colors, `COLORS` in `utils/constants.ts`) go in `style`.
 - The chart is `dir="ltr"` (time runs left to right) inside the RTL page; signed numbers get `dir="ltr"`.
 - Keep files compact: don't split components into new files unless asked.
 

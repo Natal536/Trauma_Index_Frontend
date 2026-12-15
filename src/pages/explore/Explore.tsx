@@ -38,9 +38,9 @@ const Explore = () => {
       {isDomainPage ? (
         <Outlet />
       ) : (
-        <main className='mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-7 pt-5 pb-10 text-[#14233F]'>
-          <h1 className='text-[34px] font-extrabold text-[#13284A]'>חקירת נתונים</h1>
-          <p className='text-[15px] text-[#4A5872]'>בחרו תחום כדי לחקור את הנתונים לאורך זמן</p>
+        <main className='mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-7 pt-5 pb-10 text-forest'>
+          <h1 className='text-[34px] font-extrabold text-forest'>חקירת נתונים</h1>
+          <p className='text-[15px] text-forest/85'>בחרו תחום כדי לחקור את הנתונים לאורך זמן</p>
           <div className='grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5'>
             {DOMAINS.map((domain) => (
               <ImageLinkCard

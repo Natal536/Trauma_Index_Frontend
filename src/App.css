@@ -1,1 +1,13 @@
 @import 'tailwindcss';
+
+/* Brand palette (Natal design). Usage: bg-forest, text-forest, border-sun, bg-mint ... */
+@theme {
+  --color-forest: #41645a; /* dark: navbar, primary buttons, text */
+  --color-mint: #e1ebe2; /* light: cards, panels */
+  --color-sage: #7eaa85; /* secondary green */
+  --color-sun: #f8e087; /* borders, highlights */
+  --color-rose: #f6e4dc; /* soft warm background (e.g. post Oct 7 period) */
+  --color-sky: #9ec4d0; /* soft blue accent */
+  --color-alert: #c62828; /* semantic: event marker / negative change */
+  --color-alert-dark: #8b2e2e;
+}
