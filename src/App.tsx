@@ -9,6 +9,7 @@ import Explore from './pages/explore/Explore';
 import RoadAccidents from './pages/explore/RoadAccidents';
 import Crimes from './pages/explore/Crimes';
 import Divorces from './pages/explore/Divorces';
+import Map from './pages/map/Map';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route index element={<Home />} />
         <Route path='sources' element={<Sources />} />
         <Route path='stories' element={<Stories />} />
+        <Route path='map' element={<Map />} />
         <Route path='explore' element={<Explore />}>
           <Route path='road-accidents' element={<RoadAccidents />} />
           <Route path='crimes' element={<Crimes />} />
@@ -28,5 +30,3 @@ function App() {
 }
 
 export default App;
-
-

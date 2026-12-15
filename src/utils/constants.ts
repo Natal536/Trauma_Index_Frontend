@@ -10,6 +10,7 @@ export const COLORS = {
 export const NAV_LINKS: { to: string; label: string }[] = [
   { to: '/', label: 'דף הבית' },
   { to: '/stories', label: 'סיפור הנתונים' },
+  { to: '/map', label: 'מפת נתונים' },
   { to: '/explore', label: 'חקירת נתונים' },
   { to: '/sources', label: 'מקורות ומתודולוגיה' },
 ];

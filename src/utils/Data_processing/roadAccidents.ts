@@ -54,7 +54,6 @@ export interface Kpi {
 export type Breakdown = "severity" | "district" | "locality";
 
 // ---------- Loading ----------
-
 export async function loadRoadAccidents(): Promise<AccidentRow[]> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/road_accidents.json`);
   if (!res.ok) {
