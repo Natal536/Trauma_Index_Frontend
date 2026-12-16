@@ -99,3 +99,14 @@ export function getAreaValues(data: MapData, metric: MetricId, level: AreaLevel,
   }
   return values;
 }
+
+/**
+ * The combined index of a place for the chosen domains.
+ * TEMPORARY: a plain sum of the domains' values, until the real formula of the
+ * weighted index is known. Domains with no value for this place are skipped;
+ * null = none of the chosen domains has a value.
+ */
+export function getCombinedIndex(values: Partial<Record<string, number>>, domains: string[]): number | null {
+  const known = domains.flatMap((domain) => (values[domain] === undefined ? [] : [values[domain]]));
+  return known.length === 0 ? null : known.reduce((sum, value) => sum + value, 0);
+}

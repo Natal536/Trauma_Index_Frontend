@@ -3,6 +3,7 @@
 /* Brand palette (Natal design). Usage: bg-forest, text-forest, border-sun, bg-mint ... */
 @theme {
   --color-forest: #41645a; /* dark: navbar, primary buttons, text */
+  --color-forest-deep: #2f4a43; /* darkest green: background of the data map page */
   --color-mint: #e1ebe2; /* light: cards, panels */
   --color-sage: #7eaa85; /* secondary green */
   --color-sun: #f8e087; /* borders, highlights */
