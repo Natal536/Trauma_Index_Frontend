@@ -1,7 +1,20 @@
 import { useState } from "react";
-import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { EVENT_LABEL, EVENT_MONTH, LINE_COLORS } from "./constants";
-import type { BeforeAfterRow, BreakdownOption, ChartPoint, ExploreView, SeriesResult } from "./types";
+import {
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ReferenceArea,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { EVENT_LABEL, EVENT_MONTH, LINE_COLORS, OTHERS_COLOR, OTHERS_KEY } from "./constants";
+import type { BeforeAfterRow, BreakdownOption, ChartPoint, DistributionResult, ExploreView, Resolution, SeriesResult } from "./types";
 
 // =====================================================================
 // The central card of a data exploration screen: "show by" row,
@@ -19,23 +32,22 @@ import type { BeforeAfterRow, BreakdownOption, ChartPoint, ExploreView, SeriesRe
 /** Hover box in the mockup's style: month, what is measured, one row per line (largest first). */
 function ChartTooltip({
   month,
+  resolution,
   items,
   subtitle,
   formatValue,
 }: {
   month: string;
+  resolution: Resolution;
   items: { name: string; value: number; color: string }[];
   subtitle: string;
   formatValue: (value: number) => string;
 }) {
   const sorted = [...items].sort((a, b) => b.value - a.value);
   return (
-    <div
-      dir="rtl"
-      className="w-[236px] overflow-hidden rounded-[10px] border border-sun bg-white shadow-[0_8px_24px_rgba(65,100,90,0.18)]"
-    >
+    <div dir="rtl" className="w-[236px] overflow-hidden rounded-[10px] border border-sun bg-white shadow-[0_8px_24px_rgba(65,100,90,0.18)]">
       <div className="border-b border-sun/50 px-4 pt-3 pb-2.5">
-        <div className="text-[17px] font-extrabold text-forest">{formatMonth(month)}</div>
+        <div className="text-[17px] font-extrabold text-forest">{formatPeriod(month, resolution)}</div>
         <div className="text-xs text-forest/85">{subtitle}</div>
       </div>
       <div className="flex flex-col gap-1.5 px-4 pt-2 pb-3">
@@ -59,23 +71,33 @@ interface TrendChartProps {
   relative: boolean; // values are % change instead of counts
   unit: string; // e.g. "תאונות"
   baseYear: number; // e.g. 2022
+  resolution: Resolution;
 }
 
-/** "2023-10" -> "אוקטובר 2023" */
-function formatMonth(month: string): string {
+/** Monthly: "2023-10" -> "אוקטובר 2023". Quarterly ("2023-10" = the quarter's first month): "Q4 2023". */
+function formatPeriod(month: string, resolution: Resolution): string {
   const [year, monthNumber] = month.split("-").map(Number);
+  if (resolution === "quarter") return `Q${Math.floor((monthNumber - 1) / 3) + 1} ${year}`;
   return new Date(year, monthNumber - 1).toLocaleDateString("he-IL", { month: "long", year: "numeric" });
 }
 
-function TrendChart({ series, relative, unit, baseYear }: TrendChartProps) {
+/** Words that depend on the resolution: "תאונות בחודש", "ממוצע חודשי" / "עבירות ברבעון", "ממוצע רבעוני". */
+const PERIOD_WORDS: Record<Resolution, { per: string; adjective: string }> = {
+  month: { per: "בחודש", adjective: "חודשי" },
+  quarter: { per: "ברבעון", adjective: "רבעוני" },
+};
+
+function TrendChart({ series, relative, unit, baseYear, resolution }: TrendChartProps) {
   const { data, keys } = series;
   const firstMonth = data.length > 0 ? data[0].month : "";
   const lastMonth = data.length > 0 ? data[data.length - 1].month : "";
   // Show the event marker only if the event month is inside the selected range
   const eventInRange = data.length > 0 && firstMonth <= EVENT_MONTH && EVENT_MONTH <= lastMonth;
 
-  // One tick per year, on January: "2022", "2023", ...
-  const yearTicks = data.map((point) => point.month).filter((month) => month.endsWith("-01"));
+  // Monthly: one tick per year, on January ("2022", "2023"...). Quarterly: a tick per quarter ("Q1 2022"...).
+  const isQuarterly = resolution === "quarter";
+  const ticks = data.map((point) => point.month).filter((month) => isQuarterly || month.endsWith("-01"));
+  const words = PERIOD_WORDS[resolution];
 
   const formatValue = (value: number) => (relative ? `${value > 0 ? "+" : ""}${Math.round(value)}%` : value.toLocaleString("en-US"));
 
@@ -91,8 +113,8 @@ function TrendChart({ series, relative, unit, baseYear }: TrendChartProps) {
 
           <XAxis
             dataKey="month"
-            ticks={yearTicks}
-            tickFormatter={(month: string) => month.slice(0, 4)}
+            ticks={ticks}
+            tickFormatter={(month: string) => (isQuarterly ? formatPeriod(month, resolution) : month.slice(0, 4))}
             tick={{ fontSize: 13, fill: "#41645A" }}
             tickLine={false}
           />
@@ -117,10 +139,11 @@ function TrendChart({ series, relative, unit, baseYear }: TrendChartProps) {
               active && payload && payload.length > 0 ? (
                 <ChartTooltip
                   month={String(label)}
+                  resolution={resolution}
                   items={payload
                     .filter((p) => p.value !== null && p.value !== undefined)
                     .map((p) => ({ name: String(p.name), value: Number(p.value), color: String(p.color) }))}
-                  subtitle={relative ? `שינוי לעומת הממוצע החודשי ב־${baseYear}` : `${unit} בחודש`}
+                  subtitle={relative ? `שינוי לעומת הממוצע ה${words.adjective} ב־${baseYear}` : `${unit} ${words.per}`}
                   formatValue={formatValue}
                 />
               ) : null
@@ -136,7 +159,8 @@ function TrendChart({ series, relative, unit, baseYear }: TrendChartProps) {
                 name={key}
                 stroke={color}
                 strokeWidth={2}
-                dot={false}
+                // Few points (quarters): show each one; many points (months): a plain line
+                dot={isQuarterly ? { r: 3, fill: color, strokeWidth: 0 } : false}
                 type="linear"
                 // Name tag at the end of the line (instead of a legend); nothing at other points
                 label={(props: { x?: number | string; y?: number | string; index?: number }) =>
@@ -185,13 +209,13 @@ function getBeforeAfter(series: SeriesResult): BeforeAfterRow[] {
   });
 }
 
-/** 26.6 -> "26.6", 1,523.4 -> "1,523"; small numbers keep one decimal. "—" when missing. */
+/** 26.6 -> "26.6", 1,523.4 -> "1,523"; small numbers keep one decimal. "-" when missing. */
 function formatAverage(value: number | null): string {
-  if (value === null) return "—";
+  if (value === null) return "-";
   return value < 10 ? value.toFixed(1) : Math.round(value).toLocaleString("en-US");
 }
 
-function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: string }) {
+function BeforeAfterTable({ rows, header, averageLabel }: { rows: BeforeAfterRow[]; header: string; averageLabel: string }) {
   const headClass = "px-4 py-3 text-[13px] font-semibold text-forest/85";
   return (
     <div className="overflow-x-auto rounded-[10px] border border-sun">
@@ -204,12 +228,12 @@ function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: st
             <th scope="col" className={`${headClass} text-center`}>
               לפני 7 באוקטובר
               <br />
-              <span className="font-normal">(ממוצע חודשי)</span>
+              <span className="font-normal">({averageLabel})</span>
             </th>
             <th scope="col" className={`${headClass} text-center`}>
               אחרי 7 באוקטובר
               <br />
-              <span className="font-normal">(ממוצע חודשי)</span>
+              <span className="font-normal">({averageLabel})</span>
             </th>
             <th scope="col" className={`${headClass} text-center`}>
               שינוי
@@ -230,7 +254,7 @@ function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: st
               <td className="px-4 py-3 text-center tabular-nums">{formatAverage(row.after)}</td>
               <td className="px-4 py-3 text-center">
                 {row.changePct === null ? (
-                  "—"
+                  "-"
                 ) : (
                   <span dir="ltr" className="inline-block rounded-md bg-rose px-2.5 py-0.5 font-bold text-alert-dark">
                     {row.changePct > 0 ? "+" : ""}
@@ -247,6 +271,86 @@ function BeforeAfterTable({ rows, header }: { rows: BeforeAfterRow[]; header: st
 }
 
 // ---------------------------------------------------------------------
+// Distribution: donut + bars. The bars are also the legend.
+// ---------------------------------------------------------------------
+
+/** "65.6%"; tiny shares show as "<0.1%" instead of "0.0%". */
+function formatPct(pct: number): string {
+  return pct > 0 && pct < 0.1 ? "<0.1%" : `${pct.toFixed(1)}%`;
+}
+
+interface DistributionViewProps {
+  distribution: DistributionResult;
+  lineKeys: string[]; // the chart's lines, so each slice gets its line's color
+  unit: string; // e.g. "תאונות"
+}
+
+function DistributionView({ distribution, lineKeys, unit }: DistributionViewProps) {
+  const { slices, total } = distribution;
+  if (total === 0) {
+    return <div className="flex min-h-[200px] items-center justify-center text-forest/85">אין {unit} בטווח שנבחר</div>;
+  }
+
+  // Same color as the slice's line in the chart; "others" is grey
+  const colorOf = (key: string) => {
+    if (key === OTHERS_KEY) return OTHERS_COLOR;
+    const index = lineKeys.indexOf(key);
+    return index === -1 ? OTHERS_COLOR : LINE_COLORS[index % LINE_COLORS.length];
+  };
+  // The largest bar takes 85% of the row, leaving room for the number after it
+  const maxValue = Math.max(...slices.map((slice) => slice.value));
+
+  return (
+    <div className="flex flex-wrap items-center gap-8">
+      {/* Donut with the total in the middle. Hidden from screen readers: the list next to it has the same data. */}
+      <div aria-hidden="true" className="relative h-[240px] w-[240px] flex-none">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={slices}
+              dataKey="value"
+              nameKey="key"
+              innerRadius={72}
+              outerRadius={112}
+              startAngle={90} // start at the top, go clockwise
+              endAngle={-270}
+              stroke="#FFFFFF"
+              strokeWidth={2}
+            >
+              {slices.map((slice) => (
+                <Cell key={slice.key} fill={colorOf(slice.key)} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-[26px] font-extrabold text-forest">{total.toLocaleString("en-US")}</span>
+          <span className="text-[13px] text-forest/85">{unit}</span>
+        </div>
+      </div>
+
+      {/* Bars: name (share), a bar, the count at its end */}
+      <ul className="flex min-w-[260px] flex-1 flex-col gap-3">
+        {slices.map((slice) => (
+          <li key={slice.key} className="flex flex-col gap-1">
+            <span className="text-sm">
+              <strong>{slice.key}</strong> <span className="text-forest/85">({formatPct(slice.pct)})</span>
+            </span>
+            <div className="flex items-center gap-2">
+              <div
+                className="h-3.5 min-w-[3px] rounded-[3px]"
+                style={{ width: `${(slice.value / maxValue) * 85}%`, backgroundColor: colorOf(slice.key) }}
+              />
+              <span className="text-sm font-semibold tabular-nums">{slice.value.toLocaleString("en-US")}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------
 // The card
 // ---------------------------------------------------------------------
 
@@ -255,13 +359,15 @@ interface ExploreCardProps {
   baseYear: number; // base for "relative change", e.g. 2022
   breakdowns: BreakdownOption[]; // "show by" options; the first is the default
   getView: (breakdown: string, relative: boolean) => ExploreView;
+  resolution?: Resolution; // one point per month (default) or per quarter
 }
 
 const chipBase = "min-h-10 cursor-pointer rounded-full border px-4 text-sm";
 const chipOn = `${chipBase} border-forest bg-forest font-semibold text-white`;
 const chipOff = `${chipBase} border-sun bg-white text-forest`;
 
-export default function ExploreCard({ unit, baseYear, breakdowns, getView }: ExploreCardProps) {
+export default function ExploreCard({ unit, baseYear, breakdowns, getView, resolution = "month" }: ExploreCardProps) {
+  const words = PERIOD_WORDS[resolution];
   // Card-only choices: they change the chart and table, not the rest of the page
   const [breakdown, setBreakdown] = useState(breakdowns[0].id);
   const [relative, setRelative] = useState(false);
@@ -307,19 +413,19 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
             מגמת {unit} לפי {breakdownLabel}
           </h2>
           <span className="text-[13px] text-forest/85">
-            {relative ? `שינוי באחוזים לעומת הממוצע החודשי ב־${baseYear}` : `מספר ${unit} בחודש`}
+            {relative ? `שינוי באחוזים לעומת הממוצע ה${words.adjective} ב־${baseYear}` : `מספר ${unit} ${words.per}`}
           </span>
         </div>
-        <TrendChart series={view.series} relative={relative} unit={unit} baseYear={baseYear} />
+        <TrendChart series={view.series} relative={relative} unit={unit} baseYear={baseYear} resolution={resolution} />
       </div>
 
       {/* More detail: table / distribution tabs, for the same "show by" choice */}
       <div className="flex flex-col gap-3.5 border-t border-sun/50 px-6 pt-[18px] pb-[22px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <h3 className="text-base font-bold">פירוט נוסף – לפי {breakdownLabel}</h3>
+            <h3 className="text-base font-bold">פירוט נוסף : לפי {breakdownLabel}</h3>
             <span className="text-[13px] text-forest/85">
-              {tab === "table" ? "ממוצע חודשי לפני ואחרי 7 באוקטובר" : `חלקו של כל אחד מסך ה${unit} בתצוגה`}
+              {tab === "table" ? `ממוצע ${words.adjective} לפני ואחרי 7 באוקטובר` : `חלקו של כל אחד מסך ה${unit} בתצוגה`}
             </span>
           </div>
           <div role="tablist" aria-label="תצוגת פירוט" className="flex gap-1 rounded-full bg-white p-1">
@@ -348,12 +454,9 @@ export default function ExploreCard({ unit, baseYear, breakdowns, getView }: Exp
         </div>
 
         {tab === "table" ? (
-          <BeforeAfterTable rows={tableRows} header={breakdownLabel} />
+          <BeforeAfterTable rows={tableRows} header={breakdownLabel} averageLabel={`ממוצע ${words.adjective}`} />
         ) : (
-          // TEMPORARY: the pie and bars come in stage 5
-          <div className="flex min-h-[200px] items-center justify-center text-forest/85">
-            כאן תיכנס ההתפלגות (שלב 5) · סה״כ {view.distribution.total.toLocaleString("en-US")} {unit}
-          </div>
+          <DistributionView distribution={view.distribution} lineKeys={view.series.keys} unit={unit} />
         )}
       </div>
     </section>

@@ -33,9 +33,12 @@ export interface Kpi {
 
 // ---------- Chart ----------
 
-/** One point on the chart's X axis: a month, with a value for each line. */
+/** How often a domain's data comes: one point per month, or one per quarter. */
+export type Resolution = "month" | "quarter";
+
+/** One point on the chart's X axis: a month (or quarter), with a value for each line. */
 export interface ChartPoint {
-  month: string; // "2022-01"
+  month: string; // "2022-01"; for quarterly data, the quarter's first month ("2022-10" = Q4)
   [seriesKey: string]: number | string | null; // null = no value (e.g. no base to compare with)
 }
 
@@ -60,7 +63,7 @@ export interface DistributionResult {
 
 // ---------- Table tab ----------
 
-/** One row of the before/after table: monthly averages before and after Oct 7, 2023. */
+/** One row of the before/after table: monthly (or quarterly) averages before and after Oct 7, 2023. */
 export interface BeforeAfterRow {
   key: string; // line name, same as in the chart
   before: number | null; // monthly average before; null = no months in the range
